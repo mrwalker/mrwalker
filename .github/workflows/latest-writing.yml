@@ -1,0 +1,22 @@
+# Keeps the "latest writing" list in README.md current from mwalker.info's RSS feed,
+# which carries both long-form posts and notes. Runs daily, or by hand from the Actions tab.
+name: Latest writing
+
+on:
+  schedule:
+    - cron: '17 13 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: gautamkrishnar/blog-post-workflow@v1
+        with:
+          feed_list: https://mwalker.info/rss.xml
+          max_post_count: 5
+          commit_message: Update latest writing from mwalker.info
