@@ -1,6 +1,7 @@
-# Keeps the "latest writing" list in README.md current from mwalker.info's RSS feed,
-# which carries both long-form posts and notes. Runs daily, or by hand from the Actions tab.
-name: Latest writing
+# Keeps README.md current from mwalker.info: the career log from the site's timeline
+# (scripts/log.mjs) and the latest writing from its RSS feed, which carries both posts and notes.
+# Runs daily, or by hand from the Actions tab.
+name: Refresh profile
 
 on:
   schedule:
@@ -15,8 +16,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Rebuild the career log from the site's timeline
+        run: node scripts/log.mjs
       - uses: gautamkrishnar/blog-post-workflow@v1
         with:
           feed_list: https://mwalker.info/rss.xml
           max_post_count: 5
-          commit_message: Update latest writing from mwalker.info
+          commit_message: Refresh profile from mwalker.info
+      - name: Commit the log if only it changed
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add README.md
+          git diff --cached --quiet || { git commit -m 'Refresh profile from mwalker.info' && git push; }
